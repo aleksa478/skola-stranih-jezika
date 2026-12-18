@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Predavači{% endblock %}
+
+{% block content %}
+
+<h2>Evidencija predavača</h2>
+
+<p>
+    <a class="dugme" href="{{ url_for('novi_predavac') }}">
+        + Dodaj predavača
+    </a>
+</p>
+
+<form method="get" action="{{ url_for('predavaci') }}">
+    <input type="text"
+           name="pretraga"
+           placeholder="Ime, prezime ili e-mail"
+           value="{{ pretraga }}">
+
+    <button type="submit">Pretraži</button>
+
+    <a href="{{ url_for('predavaci') }}">Prikaži sve</a>
+</form>
+
+<p>Broj rezultata: {{ predavaci | length }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Ime</th>
+            <th>Prezime</th>
+            <th>E-mail</th>
+            <th>Telefon</th>
+            <th>Akcije</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for p in predavaci %}
+        <tr>
+            <td>{{ p.id_predavaca }}</td>
+            <td>{{ p.ime }}</td>
+            <td>{{ p.prezime }}</td>
+            <td>{{ p.email }}</td>
+            <td>{{ p.telefon or "-" }}</td>
+
+            <td>
+                <a class="dugme"
+                   href="{{ url_for('izmeni_predavaca',
+                   id_predavaca=p.id_predavaca) }}">
+                    Izmeni
+                </a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">Nema pronađenih predavača.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

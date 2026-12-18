@@ -1,3 +1,4 @@
+from rute_predavaca import registruj_rute_predavaca
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import URL
@@ -315,6 +316,9 @@ def obrisi_polaznika(id_polaznika):
         polaznik=polaznik,
         greska=None
     )
+
+
+registruj_rute_predavaca(app, sacuvaj_promene)
 
 
 if __name__ == "__main__":
