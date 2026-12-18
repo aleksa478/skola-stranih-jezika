@@ -1,6 +1,6 @@
-from flask import Flask
+from flask import Flask, render_template
 from sqlalchemy import URL
-from models import db, Polaznik
+from models import db, Polaznik, Predavac, Kurs, Upis
 
 app = Flask(__name__, instance_relative_config=True)
 
@@ -29,7 +29,29 @@ def init_db():
 
 @app.route("/")
 def pocetna():
-    return "Škola stranih jezika"
+    broj_polaznika = db.session.scalar(
+        db.select(db.func.count(Polaznik.id_polaznika))
+    )
+
+    broj_predavaca = db.session.scalar(
+        db.select(db.func.count(Predavac.id_predavaca))
+    )
+
+    broj_kurseva = db.session.scalar(
+        db.select(db.func.count(Kurs.id_kursa))
+    )
+
+    broj_upisa = db.session.scalar(
+        db.select(db.func.count(Upis.id_upisa))
+    )
+
+    return render_template(
+        "pocetna.html",
+        broj_polaznika=broj_polaznika,
+        broj_predavaca=broj_predavaca,
+        broj_kurseva=broj_kurseva,
+        broj_upisa=broj_upisa
+    )
 
 
 if __name__ == "__main__":

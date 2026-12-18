@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Škola stranih jezika{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='stil.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Škola stranih jezika</h1>
+
+        <nav>
+            <a href="{{ url_for('pocetna') }}">Početna</a>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        Informacioni sistem škole stranih jezika
+    </footer>
+
+</body>
+</html>

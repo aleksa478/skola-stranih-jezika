@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Početna stranica{% endblock %}
+
+{% block content %}
+
+<h2>Pregled poslovanja</h2>
+
+<div class="statistika">
+
+    <div class="kartica">
+        <h3>Polaznici</h3>
+        <p>{{ broj_polaznika }}</p>
+    </div>
+
+    <div class="kartica">
+        <h3>Predavači</h3>
+        <p>{{ broj_predavaca }}</p>
+    </div>
+
+    <div class="kartica">
+        <h3>Kursevi</h3>
+        <p>{{ broj_kurseva }}</p>
+    </div>
+
+    <div class="kartica">
+        <h3>Upisi</h3>
+        <p>{{ broj_upisa }}</p>
+    </div>
+
+</div>
+
+{% endblock %}
