@@ -1,3 +1,4 @@
+from rute_kurseva import registruj_rute_kurseva
 from rute_predavaca import registruj_rute_predavaca
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_wtf.csrf import CSRFProtect
@@ -319,6 +320,9 @@ def obrisi_polaznika(id_polaznika):
 
 
 registruj_rute_predavaca(app, sacuvaj_promene)
+
+
+registruj_rute_kurseva(app, sacuvaj_promene)
 
 
 if __name__ == "__main__":

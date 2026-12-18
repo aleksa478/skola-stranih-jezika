@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ naslov }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ naslov }}</h2>
+
+{% if greske %}
+    <ul class="greske">
+        {% for greska in greske %}
+            <li>{{ greska }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post" class="forma-unosa">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label>Naziv kursa</label>
+    <input type="text"
+           name="naziv"
+           maxlength="100"
+           value="{{ forma.naziv }}"
+           required>
+
+    <label>Jezik</label>
+    <input type="text"
+           name="jezik"
+           maxlength="50"
+           value="{{ forma.jezik }}"
+           required>
+
+    <label>Nivo</label>
+    <select name="nivo" required>
+
+        <option value="">Izaberite nivo</option>
+
+        {% for nivo in ["A1", "A2", "B1", "B2", "C1", "C2"] %}
+
+            <option value="{{ nivo }}"
+                {% if forma.nivo == nivo %}selected{% endif %}>
+                {{ nivo }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <label>Cena kursa (RSD)</label>
+    <input type="number"
+           name="cena"
+           min="0.01"
+           step="0.01"
+           value="{{ forma.cena }}"
+           required>
+
+    <label>Opis kursa</label>
+    <textarea name="opis" rows="4">{{ forma.opis }}</textarea>
+
+    <div>
+        <button type="submit">Sačuvaj</button>
+
+        <a class="dugme" href="{{ url_for('kursevi') }}">
+            Odustani
+        </a>
+    </div>
+
+</form>
+
+{% endblock %}
