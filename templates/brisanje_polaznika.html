@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Brisanje polaznika{% endblock %}
+
+{% block content %}
+
+<h2>Brisanje polaznika</h2>
+
+<p>
+    Da li ste sigurni da želite da obrišete polaznika
+    <strong>{{ polaznik.ime }} {{ polaznik.prezime }}</strong>?
+</p>
+
+{% if greska %}
+    <p class="greske">{{ greska }}</p>
+{% endif %}
+
+<form method="post">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <button type="submit">
+        Potvrdi brisanje
+    </button>
+
+    <a class="dugme" href="{{ url_for('polaznici') }}">
+        Odustani
+    </a>
+
+</form>
+
+{% endblock %}

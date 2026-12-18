@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Polaznici{% endblock %}
+
+{% block content %}
+
+<h2>Evidencija polaznika</h2>
+
+<p>
+    <a class="dugme" href="{{ url_for('novi_polaznik') }}">
+        + Dodaj polaznika
+    </a>
+</p>
+
+<form method="get" action="{{ url_for('polaznici') }}">
+    <input type="text"
+           name="pretraga"
+           placeholder="Ime, prezime ili e-mail"
+           value="{{ pretraga }}">
+
+    <button type="submit">Pretraži</button>
+
+    <a href="{{ url_for('polaznici') }}">Prikaži sve</a>
+</form>
+
+<p>Broj rezultata: {{ polaznici | length }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Ime</th>
+            <th>Prezime</th>
+            <th>Telefon</th>
+            <th>E-mail</th>
+            <th>Datum rođenja</th>
+            <th>Datum registracije</th>
+            <th>Akcije</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for p in polaznici %}
+        <tr>
+            <td>{{ p.id_polaznika }}</td>
+            <td>{{ p.ime }}</td>
+            <td>{{ p.prezime }}</td>
+            <td>{{ p.telefon or "-" }}</td>
+            <td>{{ p.email }}</td>
+            <td>{{ p.datum_rodjenja or "-" }}</td>
+            <td>{{ p.datum_registracije }}</td>
+
+            <td>
+                <a class="dugme"
+                   href="{{ url_for('izmeni_polaznika',
+                   id_polaznika=p.id_polaznika) }}">
+                    Izmeni
+                </a>
+
+                <a class="dugme"
+                   href="{{ url_for('obrisi_polaznika',
+                   id_polaznika=p.id_polaznika) }}">
+                    Obriši
+                </a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="8">Nema pronađenih polaznika.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

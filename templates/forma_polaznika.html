@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ naslov }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ naslov }}</h2>
+
+{% if greske %}
+    <ul class="greske">
+        {% for greska in greske %}
+            <li>{{ greska }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post" class="forma-unosa">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label>Ime</label>
+    <input type="text"
+           name="ime"
+           maxlength="50"
+           value="{{ forma.ime }}"
+           required>
+
+    <label>Prezime</label>
+    <input type="text"
+           name="prezime"
+           maxlength="50"
+           value="{{ forma.prezime }}"
+           required>
+
+    <label>Telefon</label>
+    <input type="tel"
+           name="telefon"
+           maxlength="30"
+           value="{{ forma.telefon }}">
+
+    <label>E-mail</label>
+    <input type="email"
+           name="email"
+           maxlength="120"
+           value="{{ forma.email }}"
+           required>
+
+    <label>Datum rođenja</label>
+    <input type="date"
+           name="datum_rodjenja"
+           value="{{ forma.datum_rodjenja }}">
+
+    <div>
+        <button type="submit">Sačuvaj</button>
+
+        <a class="dugme" href="{{ url_for('polaznici') }}">
+            Odustani
+        </a>
+    </div>
+
+</form>
+
+{% endblock %}

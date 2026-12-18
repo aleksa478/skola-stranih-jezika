@@ -17,12 +17,21 @@
 
         <nav>
             <a href="{{ url_for('pocetna') }}">Početna</a>
+            <a href="{{ url_for('polaznici') }}">Polaznici</a>
         </nav>
     </header>
 
     <main>
+
+        {% for poruka in get_flashed_messages() %}
+            <div class="poruka" role="status">
+                {{ poruka }}
+            </div>
+        {% endfor %}
+
         {% block content %}
         {% endblock %}
+
     </main>
 
     <footer>
