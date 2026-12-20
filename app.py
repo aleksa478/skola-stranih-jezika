@@ -1,3 +1,4 @@
+from rute_termina import registruj_rute_termina
 from rute_kurseva import registruj_rute_kurseva
 from rute_predavaca import registruj_rute_predavaca
 from flask import Flask, render_template, request, redirect, url_for, flash
@@ -323,6 +324,9 @@ registruj_rute_predavaca(app, sacuvaj_promene)
 
 
 registruj_rute_kurseva(app, sacuvaj_promene)
+
+
+registruj_rute_termina(app, sacuvaj_promene)
 
 
 if __name__ == "__main__":

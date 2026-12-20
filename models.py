@@ -110,3 +110,4 @@ class Uplata(db.Model):
     __table_args__ = (
         db.CheckConstraint("iznos > 0", name="provera_iznosa"),
     )
+    

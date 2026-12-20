@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ naslov }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ naslov }}</h2>
+
+{% if greske %}
+    <ul class="greske">
+        {% for greska in greske %}
+            <li>{{ greska }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post" class="forma-unosa">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label>Kurs</label>
+    <select name="id_kursa" required>
+
+        <option value="">Izaberite kurs</option>
+
+        {% for k in kursevi %}
+
+            <option value="{{ k.id_kursa }}"
+                {% if forma.id_kursa == k.id_kursa|string %}
+                    selected
+                {% endif %}>
+                {{ k.naziv }} – {{ k.nivo }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <label>Predavač</label>
+    <select name="id_predavaca" required>
+
+        <option value="">Izaberite predavača</option>
+
+        {% for p in predavaci %}
+
+            <option value="{{ p.id_predavaca }}"
+                {% if forma.id_predavaca == p.id_predavaca|string %}
+                    selected
+                {% endif %}>
+                {{ p.ime }} {{ p.prezime }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <label>Datum početka</label>
+    <input type="date"
+           name="datum_pocetka"
+           value="{{ forma.datum_pocetka }}"
+           required>
+
+    <label>Datum završetka</label>
+    <input type="date"
+           name="datum_zavrsetka"
+           value="{{ forma.datum_zavrsetka }}"
+           required>
+
+    <label>Kapacitet grupe</label>
+    <input type="number"
+           name="kapacitet"
+           min="1"
+           max="2147483647"
+           value="{{ forma.kapacitet }}"
+           required>
+
+    <label>Status termina</label>
+    <select name="status_termina" required>
+
+        {% for status in ["Otvoren", "Zatvoren", "Završen"] %}
+
+            <option value="{{ status }}"
+                {% if forma.status_termina == status %}
+                    selected
+                {% endif %}>
+                {{ status }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <div>
+        <button type="submit">Sačuvaj</button>
+
+        <a class="dugme" href="{{ url_for('termini') }}">
+            Odustani
+        </a>
+    </div>
+
+</form>
+
+{% endblock %}

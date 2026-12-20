@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Termini kurseva{% endblock %}
+
+{% block content %}
+
+<h2>Termini kurseva</h2>
+
+<p>
+    <a class="dugme" href="{{ url_for('novi_termin') }}">
+        + Dodaj termin
+    </a>
+</p>
+
+<p>Broj termina: {{ termini | length }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Kurs</th>
+            <th>Predavač</th>
+            <th>Datum početka</th>
+            <th>Datum završetka</th>
+            <th>Kapacitet</th>
+            <th>Status</th>
+            <th>Akcije</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for t, k, p in termini %}
+        <tr>
+            <td>{{ t.id_termina }}</td>
+
+            <td>{{ k.naziv }} ({{ k.nivo }})</td>
+
+            <td>{{ p.ime }} {{ p.prezime }}</td>
+
+            <td>{{ t.datum_pocetka }}</td>
+            <td>{{ t.datum_zavrsetka }}</td>
+            <td>{{ t.kapacitet }}</td>
+            <td>{{ t.status_termina }}</td>
+
+            <td>
+                <a class="dugme"
+                   href="{{ url_for('izmeni_termin',
+                   id_termina=t.id_termina) }}">
+                    Izmeni
+                </a>
+            </td>
+
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="8">Nema evidentiranih termina.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
