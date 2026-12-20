@@ -4,59 +4,102 @@
 
 {% block content %}
 
-<h2>Termini kurseva</h2>
+<div class="zaglavlje-stranice">
 
-<p>
+    <h2>Termini kurseva</h2>
+
     <a class="dugme" href="{{ url_for('novi_termin') }}">
         + Dodaj termin
     </a>
+
+</div>
+
+<p class="broj-rezultata">
+    Broj termina: {{ termini | length }}
 </p>
 
-<p>Broj termina: {{ termini | length }}</p>
+<div class="tabela-okvir">
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Kurs</th>
-            <th>Predavač</th>
-            <th>Datum početka</th>
-            <th>Datum završetka</th>
-            <th>Kapacitet</th>
-            <th>Status</th>
-            <th>Akcije</th>
-        </tr>
-    </thead>
+    <table>
 
-    <tbody>
-        {% for t, k, p in termini %}
-        <tr>
-            <td>{{ t.id_termina }}</td>
+        <thead>
 
-            <td>{{ k.naziv }} ({{ k.nivo }})</td>
+            <tr>
+                <th>ID</th>
+                <th>Jezik</th>
+                <th>Nivo</th>
+                <th>Predavač</th>
+                <th>Datum početka</th>
+                <th>Datum završetka</th>
+                <th>Kapacitet</th>
+                <th>Status</th>
+                <th>Akcije</th>
+            </tr>
 
-            <td>{{ p.ime }} {{ p.prezime }}</td>
+        </thead>
 
-            <td>{{ t.datum_pocetka }}</td>
-            <td>{{ t.datum_zavrsetka }}</td>
-            <td>{{ t.kapacitet }}</td>
-            <td>{{ t.status_termina }}</td>
+        <tbody>
 
-            <td>
-                <a class="dugme"
-                   href="{{ url_for('izmeni_termin',
-                   id_termina=t.id_termina) }}">
-                    Izmeni
-                </a>
-            </td>
+            {% for t, k, p in termini %}
 
-        </tr>
-        {% else %}
-        <tr>
-            <td colspan="8">Nema evidentiranih termina.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+            <tr>
+
+                <td>{{ t.id_termina }}</td>
+
+                <td class="ime-polaznika">
+                    {{ k.jezik }}
+                </td>
+
+                <td>{{ k.nivo }}</td>
+
+                <td>{{ p.ime }} {{ p.prezime }}</td>
+
+                <td>{{ t.datum_pocetka.strftime('%d.%m.%Y.') }}</td>
+
+                <td>{{ t.datum_zavrsetka.strftime('%d.%m.%Y.') }}</td>
+
+                <td>{{ t.kapacitet }}</td>
+
+                <td>{{ t.status_termina }}</td>
+
+                <td>
+
+                    <div class="akcije">
+
+                        <a class="dugme"
+                           href="{{ url_for('spisak_polaznika',
+                           id_termina=t.id_termina) }}">
+                            Spisak polaznika
+                        </a>
+
+                        <a class="dugme dugme-sekundarno"
+                           href="{{ url_for('izmeni_termin',
+                           id_termina=t.id_termina) }}">
+                            Izmeni
+                        </a>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+
+                <td colspan="9" class="prazna-tabela">
+                    Nema evidentiranih termina.
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
 
 {% endblock %}

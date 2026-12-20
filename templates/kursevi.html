@@ -4,66 +4,98 @@
 
 {% block content %}
 
-<h2>Ponuda kurseva</h2>
+<div class="zaglavlje-stranice">
 
-<p>
+    <h2>Ponuda kurseva</h2>
+
     <a class="dugme" href="{{ url_for('novi_kurs') }}">
         + Dodaj kurs
     </a>
-</p>
 
-<form method="get" action="{{ url_for('kursevi') }}">
+</div>
 
-    <input type="text"
+<form class="pretraga"
+      method="get"
+      action="{{ url_for('kursevi') }}">
+
+    <input type="search"
            name="pretraga"
-           placeholder="Naziv, jezik ili nivo"
+           aria-label="Pretraga kurseva"
+           placeholder="Pretraži po jeziku ili nivou"
            value="{{ pretraga }}">
 
     <button type="submit">Pretraži</button>
 
-    <a href="{{ url_for('kursevi') }}">Prikaži sve</a>
+    <a class="dugme dugme-sekundarno"
+       href="{{ url_for('kursevi') }}">
+        Prikaži sve
+    </a>
 
 </form>
 
-<p>Broj rezultata: {{ kursevi | length }}</p>
+<p class="broj-rezultata">
+    Broj rezultata: {{ kursevi | length }}
+</p>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Naziv kursa</th>
-            <th>Jezik</th>
-            <th>Nivo</th>
-            <th>Cena (RSD)</th>
-            <th>Opis</th>
-            <th>Akcije</th>
-        </tr>
-    </thead>
+<div class="tabela-okvir">
 
-    <tbody>
-        {% for k in kursevi %}
-        <tr>
-            <td>{{ k.id_kursa }}</td>
-            <td>{{ k.naziv }}</td>
-            <td>{{ k.jezik }}</td>
-            <td>{{ k.nivo }}</td>
-            <td>{{ "%.2f" | format(k.cena) }}</td>
-            <td>{{ k.opis or "-" }}</td>
+    <table>
 
-            <td>
-                <a class="dugme"
-                   href="{{ url_for('izmeni_kurs',
-                   id_kursa=k.id_kursa) }}">
-                    Izmeni
-                </a>
-            </td>
-        </tr>
-        {% else %}
-        <tr>
-            <td colspan="7">Nema pronađenih kurseva.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Jezik</th>
+                <th>Nivo</th>
+                <th>Cena (RSD)</th>
+                <th>Opis</th>
+                <th>Akcije</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for k in kursevi %}
+
+                <tr>
+
+                    <td>{{ k.id_kursa }}</td>
+
+                    <td class="ime-polaznika">
+                        {{ k.jezik }}
+                    </td>
+
+                    <td>{{ k.nivo }}</td>
+
+                    <td>{{ "%.2f" | format(k.cena) }}</td>
+
+                    <td>{{ k.opis or "-" }}</td>
+
+                    <td>
+
+                        <a class="dugme dugme-sekundarno"
+                           href="{{ url_for('izmeni_kurs',
+                           id_kursa=k.id_kursa) }}">
+                            Izmeni
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="6" class="prazna-tabela">
+                        Nema pronađenih kurseva.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
 
 {% endblock %}

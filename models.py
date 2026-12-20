@@ -4,6 +4,25 @@ from datetime import date
 db = SQLAlchemy()
 
 
+predavaci_kursevi = db.Table(
+    "predavaci_kursevi",
+
+    db.Column(
+        "id_predavaca",
+        db.Integer,
+        db.ForeignKey("predavaci.id_predavaca"),
+        primary_key=True
+    ),
+
+    db.Column(
+        "id_kursa",
+        db.Integer,
+        db.ForeignKey("kursevi.id_kursa"),
+        primary_key=True
+    )
+)
+
+
 class Polaznik(db.Model):
     __tablename__ = "polaznici"
 
@@ -24,6 +43,12 @@ class Predavac(db.Model):
     prezime = db.Column(db.String(50), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     telefon = db.Column(db.String(30))
+
+    kursevi = db.relationship(
+        "Kurs",
+        secondary=predavaci_kursevi,
+        lazy="selectin"
+    )
 
 
 class Kurs(db.Model):
@@ -110,4 +135,13 @@ class Uplata(db.Model):
     __table_args__ = (
         db.CheckConstraint("iznos > 0", name="provera_iznosa"),
     )
-    
+
+
+class Administrator(db.Model):
+    __tablename__ = "administratori"
+
+    id_administratora = db.Column(db.Integer, primary_key=True)
+    ime = db.Column(db.String(50), nullable=False)
+    prezime = db.Column(db.String(50), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    lozinka_hash = db.Column(db.String(255), nullable=False)

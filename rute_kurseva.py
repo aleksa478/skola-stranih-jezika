@@ -5,7 +5,6 @@ from models import db, Kurs
 
 def procitaj_formu_kursa():
     return {
-        "naziv": request.form.get("naziv", "").strip(),
         "jezik": request.form.get("jezik", "").strip(),
         "nivo": request.form.get("nivo", "").strip(),
         "cena": request.form.get("cena", "").strip(),
@@ -13,20 +12,38 @@ def procitaj_formu_kursa():
     }
 
 
-def proveri_formu_kursa(forma):
+def proveri_formu_kursa(forma, id_kursa=None):
 
     greske = []
 
-    if not forma["naziv"] or len(forma["naziv"]) > 100:
-        greske.append("Naziv kursa mora imati od 1 do 100 znakova.")
+    dozvoljeni_nivoi = ["A1", "A2", "B1", "B2", "C1", "C2"]
 
     if not forma["jezik"] or len(forma["jezik"]) > 50:
         greske.append("Naziv jezika mora imati od 1 do 50 znakova.")
 
-    dozvoljeni_nivoi = ["A1", "A2", "B1", "B2", "C1", "C2"]
-
     if forma["nivo"] not in dozvoljeni_nivoi:
         greske.append("Izaberite ispravan nivo kursa.")
+
+    if (
+        forma["jezik"]
+        and len(forma["jezik"]) <= 50
+        and forma["nivo"] in dozvoljeni_nivoi
+    ):
+
+        upit = db.select(Kurs).where(
+            db.func.lower(Kurs.jezik) == forma["jezik"].lower(),
+            Kurs.nivo == forma["nivo"]
+        )
+
+        if id_kursa is not None:
+            upit = upit.where(
+                Kurs.id_kursa != id_kursa
+            )
+
+        if db.session.scalar(upit):
+            greske.append(
+                "Kurs za izabrani jezik i nivo vec postoji."
+            )
 
     cena = None
 
@@ -48,8 +65,10 @@ def proveri_formu_kursa(forma):
     except InvalidOperation:
         greske.append("Cena kursa mora biti broj.")
 
+    naziv = f"{forma['jezik']} {forma['nivo']}"
+
     podaci = {
-        "naziv": forma["naziv"],
+        "naziv": naziv,
         "jezik": forma["jezik"],
         "nivo": forma["nivo"],
         "cena": cena,
@@ -92,7 +111,6 @@ def registruj_rute_kurseva(app, sacuvaj_promene):
     def novi_kurs():
 
         forma = {
-            "naziv": "",
             "jezik": "",
             "nivo": "",
             "cena": "",
@@ -141,7 +159,6 @@ def registruj_rute_kurseva(app, sacuvaj_promene):
         kurs = db.get_or_404(Kurs, id_kursa)
 
         forma = {
-            "naziv": kurs.naziv,
             "jezik": kurs.jezik,
             "nivo": kurs.nivo,
             "cena": str(kurs.cena),
@@ -153,7 +170,10 @@ def registruj_rute_kurseva(app, sacuvaj_promene):
         if request.method == "POST":
 
             forma = procitaj_formu_kursa()
-            podaci, greske = proveri_formu_kursa(forma)
+
+            podaci, greske = proveri_formu_kursa(
+                forma, id_kursa
+            )
 
             if not greske:
 

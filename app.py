@@ -1,6 +1,9 @@
+from rute_administratora import registruj_rute_administratora
 from rute_termina import registruj_rute_termina
 from rute_kurseva import registruj_rute_kurseva
 from rute_predavaca import registruj_rute_predavaca
+from rute_upisa import registruj_rute_upisa
+
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import URL
@@ -23,6 +26,9 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
 )
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 db.init_app(app)
 csrf = CSRFProtect(app)
@@ -322,11 +328,13 @@ def obrisi_polaznika(id_polaznika):
 
 registruj_rute_predavaca(app, sacuvaj_promene)
 
-
 registruj_rute_kurseva(app, sacuvaj_promene)
 
-
 registruj_rute_termina(app, sacuvaj_promene)
+
+registruj_rute_upisa(app, sacuvaj_promene)
+
+registruj_rute_administratora(app, sacuvaj_promene)
 
 
 if __name__ == "__main__":

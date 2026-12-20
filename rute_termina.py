@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for, flash
 from datetime import date
-from models import db, TerminKursa, Kurs, Predavac, Upis
+from models import db, TerminKursa, Kurs, Predavac, Upis, Polaznik
 
 
 def procitaj_formu_termina():
@@ -25,31 +25,39 @@ def proveri_formu_termina(forma):
     datum_zavrsetka = None
     kapacitet = None
 
+    kurs = None
+    predavac = None
+
     try:
         id_kursa = int(forma["id_kursa"])
 
-        if (
-            not 1 <= id_kursa <= 2147483647
-            or db.session.get(Kurs, id_kursa) is None
-        ):
+        if 1 <= id_kursa <= 2147483647:
+            kurs = db.session.get(Kurs, id_kursa)
+
+        if kurs is None:
             greske.append("Izabrani kurs ne postoji.")
 
     except ValueError:
         greske.append("Izaberite kurs.")
 
-
     try:
         id_predavaca = int(forma["id_predavaca"])
 
-        if (
-            not 1 <= id_predavaca <= 2147483647
-            or db.session.get(Predavac, id_predavaca) is None
-        ):
-            greske.append("Izabrani predavac ne postoji.")
+        if 1 <= id_predavaca <= 2147483647:
+            predavac = db.session.get(Predavac, id_predavaca)
+
+        if predavac is None:
+            greske.append("Izabrani predavač ne postoji.")
 
     except ValueError:
-        greske.append("Izaberite predavaca.")
+        greske.append("Izaberite predavača.")
 
+    if kurs is not None and predavac is not None:
+
+        if kurs not in predavac.kursevi:
+            greske.append(
+                "Izabrani predavač nije dodeljen izabranom kursu."
+            )
 
     try:
         datum_pocetka = date.fromisoformat(
@@ -62,28 +70,29 @@ def proveri_formu_termina(forma):
 
         if datum_zavrsetka < datum_pocetka:
             greske.append(
-                "Datum zavrsetka ne moze biti pre datuma pocetka."
+                "Datum završetka ne može biti pre datuma početka."
             )
 
     except ValueError:
         greske.append("Unesite ispravne datume.")
 
-
     try:
         kapacitet = int(forma["kapacitet"])
 
         if not 1 <= kapacitet <= 2147483647:
-            greske.append("Kapacitet grupe nije ispravan.")
+            greske.append(
+                "Maksimalan broj polaznika nije ispravan."
+            )
 
     except ValueError:
-        greske.append("Kapacitet mora biti ceo broj.")
-
+        greske.append(
+            "Maksimalan broj polaznika mora biti ceo broj."
+        )
 
     dozvoljeni_statusi = ["Otvoren", "Zatvoren", "Završen"]
 
     if forma["status_termina"] not in dozvoljeni_statusi:
         greske.append("Izaberite ispravan status termina.")
-
 
     podaci = {
         "id_kursa": id_kursa,
@@ -100,11 +109,13 @@ def proveri_formu_termina(forma):
 def prikazi_formu_termina(naslov, forma, greske, status=200):
 
     kursevi = db.session.scalars(
-        db.select(Kurs).order_by(Kurs.naziv)
+        db.select(Kurs).order_by(Kurs.jezik, Kurs.nivo)
     ).all()
 
     predavaci = db.session.scalars(
-        db.select(Predavac).order_by(Predavac.prezime)
+        db.select(Predavac).order_by(
+            Predavac.prezime, Predavac.ime
+        )
     ).all()
 
     return render_template(
@@ -165,10 +176,10 @@ def registruj_rute_termina(app, sacuvaj_promene):
                 db.session.add(termin)
 
                 if sacuvaj_promene():
-                    flash("Termin kursa je uspesno dodat.")
+                    flash("Termin kursa je uspešno dodat.")
                     return redirect(url_for("termini"), code=303)
 
-                greske.append("Cuvanje termina nije uspelo.")
+                greske.append("Čuvanje termina nije uspelo.")
 
                 return prikazi_formu_termina(
                     "Dodavanje termina", forma, greske, 500
@@ -215,12 +226,12 @@ def registruj_rute_termina(app, sacuvaj_promene):
 
                 if podaci["kapacitet"] < broj_upisa:
                     greske.append(
-                        "Kapacitet ne moze biti manji od broja prijava."
+                        "Kapacitet ne može biti manji od broja prijava."
                     )
 
                 if broj_upisa > 0 and podaci["id_kursa"] != termin.id_kursa:
                     greske.append(
-                        "Kurs se ne moze promeniti nakon prijave polaznika."
+                        "Kurs se ne može promeniti nakon prijave polaznika."
                     )
 
             if not greske:
@@ -233,7 +244,7 @@ def registruj_rute_termina(app, sacuvaj_promene):
                 termin.status_termina = podaci["status_termina"]
 
                 if sacuvaj_promene():
-                    flash("Termin kursa je uspesno izmenjen.")
+                    flash("Termin kursa je uspešno izmenjen.")
                     return redirect(url_for("termini"), code=303)
 
                 greske.append("Izmena termina nije uspela.")
@@ -247,4 +258,63 @@ def registruj_rute_termina(app, sacuvaj_promene):
             forma,
             greske,
             400 if greske else 200
+        )
+
+
+    @app.route("/termini/<int:id_termina>/polaznici")
+    def spisak_polaznika(id_termina):
+
+        termin = db.get_or_404(TerminKursa, id_termina)
+
+        kurs = db.get_or_404(Kurs, termin.id_kursa)
+
+        predavac = db.get_or_404(
+            Predavac, termin.id_predavaca
+        )
+
+        upit = (
+            db.select(Polaznik)
+            .join(
+                Upis,
+                Polaznik.id_polaznika == Upis.id_polaznika
+            )
+            .where(
+                Upis.id_termina == id_termina,
+                Upis.status_upisa == "Upisan"
+            )
+            .order_by(
+                Polaznik.prezime,
+                Polaznik.ime
+            )
+        )
+
+        polaznici = db.session.scalars(upit).all()
+
+        broj_na_cekanju = db.session.scalar(
+            db.select(db.func.count(Upis.id_upisa))
+            .where(
+                Upis.id_termina == id_termina,
+                Upis.status_upisa == "Na cekanju"
+            )
+        )
+
+        ukupan_broj_prijava = db.session.scalar(
+            db.select(db.func.count(Upis.id_upisa))
+            .where(
+                Upis.id_termina == id_termina
+            )
+        )
+
+        slobodna_mesta = max(
+            0, termin.kapacitet - ukupan_broj_prijava
+        )
+
+        return render_template(
+            "spisak_polaznika.html",
+            termin=termin,
+            kurs=kurs,
+            predavac=predavac,
+            polaznici=polaznici,
+            broj_na_cekanju=broj_na_cekanju,
+            slobodna_mesta=slobodna_mesta
         )

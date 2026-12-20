@@ -4,29 +4,61 @@
 
 {% block content %}
 
-<h2>Pregled poslovanja</h2>
+<div class="zaglavlje-stranice">
+
+    <h2>Pregled poslovanja</h2>
+
+    <div class="akcije">
+
+        <a class="dugme" href="{{ url_for('novi_polaznik') }}">
+            + Registruj polaznika
+        </a>
+
+        <a class="dugme" href="{{ url_for('novi_upis') }}">
+            + Prijavi na kurs
+        </a>
+
+    </div>
+
+</div>
 
 <div class="statistika">
 
-    <div class="kartica">
+    <a class="kartica"
+       href="{{ url_for('polaznici') }}"
+       style="text-decoration: none; color: inherit;">
+
         <h3>Polaznici</h3>
         <p>{{ broj_polaznika }}</p>
-    </div>
 
-    <div class="kartica">
+    </a>
+
+    <a class="kartica"
+       href="{{ url_for('predavaci') }}"
+       style="text-decoration: none; color: inherit;">
+
         <h3>Predavači</h3>
         <p>{{ broj_predavaca }}</p>
-    </div>
 
-    <div class="kartica">
+    </a>
+
+    <a class="kartica"
+       href="{{ url_for('kursevi') }}"
+       style="text-decoration: none; color: inherit;">
+
         <h3>Kursevi</h3>
         <p>{{ broj_kurseva }}</p>
-    </div>
 
-    <div class="kartica">
-        <h3>Upisi</h3>
+    </a>
+
+    <a class="kartica"
+       href="{{ url_for('upisi') }}"
+       style="text-decoration: none; color: inherit;">
+
+        <h3>Prijave i upisi</h3>
         <p>{{ broj_upisa }}</p>
-    </div>
+
+    </a>
 
 </div>
 

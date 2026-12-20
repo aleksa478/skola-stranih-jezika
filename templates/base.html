@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="sr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,34 +13,110 @@
 
 <body>
 
-    <header>
-        <h1>Škola stranih jezika</h1>
+    <div class="aplikacija">
 
-        <nav>
-            <a href="{{ url_for('pocetna') }}">Početna</a>
-            <a href="{{ url_for('polaznici') }}">Polaznici</a>
-            <a href="{{ url_for('predavaci') }}">Predavači</a>
-            <a href="{{ url_for('kursevi') }}">Kursevi</a>
-            <a href="{{ url_for('termini') }}">Termini kurseva</a>
-        </nav>
-    </header>
+        <aside class="bocni-meni">
 
-    <main>
-
-        {% for poruka in get_flashed_messages() %}
-            <div class="poruka" role="status">
-                {{ poruka }}
+            <div class="naziv-skole">
+                <h1>Škola stranih jezika</h1>
             </div>
-        {% endfor %}
 
-        {% block content %}
-        {% endblock %}
+            <nav aria-label="Glavni meni">
 
-    </main>
+                <a href="{{ url_for('pocetna') }}"
+                   class="{% if request.path == '/' %}aktivan{% endif %}">
+                    Početna
+                </a>
 
-    <footer>
-        Informacioni sistem škole stranih jezika
-    </footer>
+                <a href="{{ url_for('polaznici') }}"
+                   class="{% if request.path.startswith('/polaznici') %}aktivan{% endif %}">
+                    Polaznici
+                </a>
+
+                <a href="{{ url_for('predavaci') }}"
+                   class="{% if request.path.startswith('/predavaci') %}aktivan{% endif %}">
+                    Predavači
+                </a>
+
+                <a href="{{ url_for('kursevi') }}"
+                   class="{% if request.path.startswith('/kursevi') %}aktivan{% endif %}">
+                    Kursevi
+                </a>
+
+                <a href="{{ url_for('termini') }}"
+                   class="{% if request.path.startswith('/termini') %}aktivan{% endif %}">
+                    Termini kurseva
+                </a>
+
+                <a href="{{ url_for('upisi') }}"
+                   class="{% if request.path.startswith('/upisi') %}aktivan{% endif %}">
+                    Prijave i upisi
+                </a>
+
+            </nav>
+
+            <form class="forma-odjave"
+                  method="POST"
+                  action="{{ url_for('odjava') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button class="dugme-odjava" type="submit">
+                    Odjavi se
+                </button>
+
+            </form>
+
+        </aside>
+
+        <div class="glavni-deo">
+
+            <header class="gornja-traka">
+
+                {% if g.administrator %}
+
+                    <div class="administrator">
+
+                        <div class="inicijali">
+                            {{ g.administrator.ime[0] }}{{ g.administrator.prezime[0] }}
+                        </div>
+
+                        <div>
+                            <strong>
+                                {{ g.administrator.ime }}
+                                {{ g.administrator.prezime }}
+                            </strong>
+
+                            <span>Administrator</span>
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </header>
+
+            <main>
+
+                {% for poruka in get_flashed_messages() %}
+                    <div class="poruka" role="status">
+                        {{ poruka }}
+                    </div>
+                {% endfor %}
+
+                {% block content %}
+                {% endblock %}
+
+            </main>
+
+            <footer>
+                Informacioni sistem škole stranih jezika
+            </footer>
+
+        </div>
+
+    </div>
 
 </body>
 </html>

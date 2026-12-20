@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Prijava na kurs{% endblock %}
+
+{% block content %}
+
+<h2>Prijava polaznika na kurs</h2>
+
+{% if greske %}
+    <ul class="greske">
+        {% for greska in greske %}
+            <li>{{ greska }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post" class="forma-unosa">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label for="id_polaznika">Polaznik</label>
+
+    <select name="id_polaznika" id="id_polaznika" required>
+
+        <option value="">Izaberite polaznika</option>
+
+        {% for p in polaznici %}
+
+            <option value="{{ p.id_polaznika }}"
+                {% if forma.id_polaznika == p.id_polaznika|string %}
+                    selected
+                {% endif %}>
+                {{ p.ime }} {{ p.prezime }} – {{ p.email }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <label for="id_kursa">Kurs</label>
+
+    <select name="id_kursa" id="id_kursa" required>
+
+        <option value="">Izaberite kurs</option>
+
+        {% for k in kursevi %}
+
+            <option value="{{ k.id_kursa }}"
+                {% if forma.id_kursa == k.id_kursa|string %}
+                    selected
+                {% endif %}>
+                {{ k.jezik }} – {{ k.nivo }}
+                ({{ "%.2f"|format(k.cena) }} RSD)
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <label for="id_termina">Termin kursa i predavač</label>
+
+    <select name="id_termina" id="id_termina" required>
+
+        <option value="">Izaberite termin</option>
+
+        {% for t, k, p, broj_upisa in termini %}
+
+            <option value="{{ t.id_termina }}"
+                    data-kurs="{{ k.id_kursa }}"
+                {% if forma.id_termina == t.id_termina|string %}
+                    selected
+                {% endif %}>
+
+                {{ p.ime }} {{ p.prezime }} |
+                {{ t.datum_pocetka.strftime('%d.%m.%Y.') }} –
+                {{ t.datum_zavrsetka.strftime('%d.%m.%Y.') }} |
+                Slobodnih mesta: {{ t.kapacitet - broj_upisa }}
+
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <p id="obavestenje" role="status"
+       style="color: #b91c1c;" hidden>
+        Za izabrani kurs trenutno nema dostupnih termina.
+    </p>
+
+    <div class="akcije">
+
+        <button type="submit">Potvrdi prijavu</button>
+
+        <a class="dugme dugme-sekundarno"
+           href="{{ url_for('upisi') }}">
+            Odustani
+        </a>
+
+    </div>
+
+</form>
+
+<script>
+
+    const kurs = document.getElementById("id_kursa");
+    const termin = document.getElementById("id_termina");
+    const obavestenje = document.getElementById("obavestenje");
+
+    function filtrirajTermine() {
+
+        let brojTermina = 0;
+
+        for (const opcija of termin.options) {
+
+            if (opcija.value === "") {
+                continue;
+            }
+
+            const odgovara = kurs.value !== "" &&
+                              opcija.dataset.kurs === kurs.value;
+
+            opcija.hidden = !odgovara;
+            opcija.disabled = !odgovara;
+
+            if (odgovara) {
+                brojTermina++;
+            }
+        }
+
+        const izabranaOpcija = termin.selectedOptions[0];
+
+        if (!izabranaOpcija || izabranaOpcija.disabled) {
+            termin.value = "";
+        }
+
+        obavestenje.hidden = !(
+            kurs.value !== "" && brojTermina === 0
+        );
+    }
+
+    kurs.addEventListener("change", filtrirajTermine);
+
+    filtrirajTermine();
+
+</script>
+
+{% endblock %}

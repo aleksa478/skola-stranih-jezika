@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Prijave i upisi{% endblock %}
+
+{% block content %}
+
+<div class="zaglavlje-stranice">
+
+    <h2>Evidencija prijava i upisa</h2>
+
+    <a class="dugme" href="{{ url_for('novi_upis') }}">
+        + Prijavi polaznika na kurs
+    </a>
+
+</div>
+
+<form method="get"
+      action="{{ url_for('upisi') }}"
+      class="pretraga">
+
+    <input type="text"
+           name="pretraga"
+           placeholder="Pretraži po polazniku, jeziku ili nivou"
+           value="{{ pretraga }}">
+
+    <button type="submit">Pretraži</button>
+
+    <a class="dugme dugme-sekundarno"
+       href="{{ url_for('upisi') }}">
+        Prikaži sve
+    </a>
+
+</form>
+
+<p class="broj-rezultata">
+    Broj rezultata: {{ upisi | length }}
+</p>
+
+<div class="tabela-okvir">
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Polaznik</th>
+                <th>Kurs</th>
+                <th>Predavač</th>
+                <th>Termin kursa</th>
+                <th>Datum prijave</th>
+                <th>Cena (RSD)</th>
+                <th>Status</th>
+                <th>Uplata</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for u, p, t, k, pred, uplata in upisi %}
+
+            <tr>
+
+                <td>{{ u.id_upisa }}</td>
+
+                <td class="ime-polaznika">
+                    {{ p.ime }} {{ p.prezime }}
+                </td>
+
+                <td>{{ k.jezik }} – {{ k.nivo }}</td>
+
+                <td>{{ pred.ime }} {{ pred.prezime }}</td>
+
+                <td>
+                    {{ t.datum_pocetka.strftime('%d.%m.%Y.') }}
+                    –
+                    {{ t.datum_zavrsetka.strftime('%d.%m.%Y.') }}
+                </td>
+
+                <td>{{ u.datum_prijave.strftime('%d.%m.%Y.') }}</td>
+
+                <td>
+                    {{ "%.2f" | format(uplata.iznos if uplata else k.cena) }}
+                </td>
+
+                <td>
+
+                    {% if u.status_upisa == "Na cekanju" %}
+
+                        <span style="color: #92400e;
+                                     background: #fef3c7;
+                                     padding: 6px 10px;
+                                     border-radius: 5px;
+                                     font-weight: bold;">
+                            Čeka uplatu
+                        </span>
+
+                    {% elif u.status_upisa == "Upisan" %}
+
+                        <span style="color: #166534;
+                                     background: #dcfce7;
+                                     padding: 6px 10px;
+                                     border-radius: 5px;
+                                     font-weight: bold;">
+                            Upisan
+                        </span>
+
+                    {% else %}
+
+                        {{ u.status_upisa }}
+
+                    {% endif %}
+
+                </td>
+
+                <td>
+
+                    {% if uplata %}
+
+                        <span style="color: #166534;
+                                     font-weight: bold;">
+                            ✓ Plaćeno
+                        </span>
+
+                        <span class="kontakt-podatak">
+                            {{ uplata.datum_uplate.strftime('%d.%m.%Y.') }}
+                        </span>
+
+                    {% elif u.status_upisa == "Na cekanju" %}
+
+                        <form method="post"
+                              action="{{ url_for('potvrdi_uplatu',
+                              id_upisa=u.id_upisa) }}"
+                              data-iznos="{{ '%.2f' | format(k.cena) }}"
+                              onsubmit="return confirm('Da li potvrđujete da je primljena uplata u iznosu od ' + this.dataset.iznos + ' RSD?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit">
+                                Potvrdi uplatu
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        -
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="9" class="prazna-tabela">
+                    Nema evidentiranih prijava i upisa.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

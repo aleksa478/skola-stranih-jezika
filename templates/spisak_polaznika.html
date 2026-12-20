@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Spisak polaznika{% endblock %}
+
+{% block content %}
+
+<style>
+
+    @media print {
+
+        .bocni-meni,
+        .gornja-traka,
+        .ne-stampaj,
+        footer {
+            display: none !important;
+        }
+
+        body {
+            background: white !important;
+            color: black !important;
+        }
+
+        .aplikacija,
+        .glavni-deo,
+        main {
+            display: block !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        th, td {
+            border: 1px solid #999;
+            color: black;
+            background: white;
+        }
+    }
+
+</style>
+
+<div class="zaglavlje-stranice">
+
+    <h2>Spisak upisanih polaznika</h2>
+
+    <div class="akcije ne-stampaj">
+
+        <button type="button" onclick="window.print()">
+            Štampaj spisak
+        </button>
+
+        <a class="dugme dugme-sekundarno"
+           href="{{ url_for('termini') }}">
+            Nazad
+        </a>
+
+    </div>
+
+</div>
+
+<div class="kartica" style="margin-bottom: 24px;">
+
+    <h2>{{ kurs.jezik }} – {{ kurs.nivo }}</h2>
+
+    <p style="font-size: 16px; font-weight: normal;">
+        <strong>Predavač:</strong>
+        {{ predavac.ime }} {{ predavac.prezime }}
+    </p>
+
+    <p style="font-size: 16px; font-weight: normal;">
+        <strong>Period održavanja:</strong>
+        {{ termin.datum_pocetka.strftime('%d.%m.%Y.') }}
+        –
+        {{ termin.datum_zavrsetka.strftime('%d.%m.%Y.') }}
+    </p>
+
+    <p style="font-size: 16px; font-weight: normal;">
+        <strong>Status termina:</strong>
+        {{ termin.status_termina }}
+    </p>
+
+</div>
+
+<div class="statistika ne-stampaj">
+
+    <div class="kartica">
+        <h3>Kapacitet</h3>
+        <p>{{ termin.kapacitet }}</p>
+    </div>
+
+    <div class="kartica">
+        <h3>Upisani polaznici</h3>
+        <p>{{ polaznici | length }}</p>
+    </div>
+
+    <div class="kartica">
+        <h3>Čeka uplatu</h3>
+        <p>{{ broj_na_cekanju }}</p>
+    </div>
+
+    <div class="kartica">
+        <h3>Slobodna mesta</h3>
+        <p>{{ slobodna_mesta }}</p>
+    </div>
+
+</div>
+
+<p class="broj-rezultata">
+    Ukupan broj upisanih polaznika: {{ polaznici | length }}
+</p>
+
+<div class="tabela-okvir">
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>Redni broj</th>
+                <th>Ime</th>
+                <th>Prezime</th>
+                <th>Status</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for p in polaznici %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+
+                <td>{{ p.ime }}</td>
+
+                <td>{{ p.prezime }}</td>
+
+                <td>Upisan</td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="4" class="prazna-tabela">
+                    Nema upisanih polaznika za izabrani termin.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

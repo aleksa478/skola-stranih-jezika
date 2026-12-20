@@ -20,8 +20,9 @@
            name="csrf_token"
            value="{{ csrf_token() }}">
 
-    <label>Kurs</label>
-    <select name="id_kursa" required>
+    <label for="id_kursa">Kurs</label>
+
+    <select name="id_kursa" id="id_kursa" required>
 
         <option value="">Izaberite kurs</option>
 
@@ -31,21 +32,23 @@
                 {% if forma.id_kursa == k.id_kursa|string %}
                     selected
                 {% endif %}>
-                {{ k.naziv }} – {{ k.nivo }}
+                {{ k.jezik }} – {{ k.nivo }}
             </option>
 
         {% endfor %}
 
     </select>
 
-    <label>Predavač</label>
-    <select name="id_predavaca" required>
+    <label for="id_predavaca">Predavač</label>
+
+    <select name="id_predavaca" id="id_predavaca" required>
 
         <option value="">Izaberite predavača</option>
 
         {% for p in predavaci %}
 
             <option value="{{ p.id_predavaca }}"
+                    data-kursevi="{{ p.kursevi | map(attribute='id_kursa') | join(',') }}"
                 {% if forma.id_predavaca == p.id_predavaca|string %}
                     selected
                 {% endif %}>
@@ -56,28 +59,40 @@
 
     </select>
 
-    <label>Datum početka</label>
+    <p id="obavestenje" role="status"
+       style="color: #b91c1c;" hidden>
+        Za izabrani kurs nema dodeljenih predavača.
+    </p>
+
+    <label for="datum_pocetka">Datum početka</label>
+
     <input type="date"
+           id="datum_pocetka"
            name="datum_pocetka"
            value="{{ forma.datum_pocetka }}"
            required>
 
-    <label>Datum završetka</label>
+    <label for="datum_zavrsetka">Datum završetka</label>
+
     <input type="date"
+           id="datum_zavrsetka"
            name="datum_zavrsetka"
            value="{{ forma.datum_zavrsetka }}"
            required>
 
-    <label>Kapacitet grupe</label>
+    <label for="kapacitet">Maksimalan broj polaznika</label>
+
     <input type="number"
+           id="kapacitet"
            name="kapacitet"
            min="1"
            max="2147483647"
            value="{{ forma.kapacitet }}"
            required>
 
-    <label>Status termina</label>
-    <select name="status_termina" required>
+    <label for="status_termina">Status termina</label>
+
+    <select name="status_termina" id="status_termina" required>
 
         {% for status in ["Otvoren", "Zatvoren", "Završen"] %}
 
@@ -92,14 +107,64 @@
 
     </select>
 
-    <div>
+    <div class="akcije">
+
         <button type="submit">Sačuvaj</button>
 
-        <a class="dugme" href="{{ url_for('termini') }}">
+        <a class="dugme dugme-sekundarno"
+           href="{{ url_for('termini') }}">
             Odustani
         </a>
+
     </div>
 
 </form>
+
+<script>
+
+    const kurs = document.getElementById("id_kursa");
+    const predavac = document.getElementById("id_predavaca");
+    const obavestenje = document.getElementById("obavestenje");
+
+    function filtrirajPredavace() {
+
+        const izabraniKurs = kurs.value;
+        let brojPredavaca = 0;
+
+        for (const opcija of predavac.options) {
+
+            if (opcija.value === "") {
+                continue;
+            }
+
+            const kursevi = opcija.dataset.kursevi.split(",");
+
+            const odgovara = izabraniKurs !== "" &&
+                              kursevi.includes(izabraniKurs);
+
+            opcija.hidden = !odgovara;
+            opcija.disabled = !odgovara;
+
+            if (odgovara) {
+                brojPredavaca++;
+            }
+        }
+
+        const izabranaOpcija = predavac.selectedOptions[0];
+
+        if (!izabranaOpcija || izabranaOpcija.disabled) {
+            predavac.value = "";
+        }
+
+        obavestenje.hidden = !(
+            izabraniKurs !== "" && brojPredavaca === 0
+        );
+    }
+
+    kurs.addEventListener("change", filtrirajPredavace);
+
+    filtrirajPredavace();
+
+</script>
 
 {% endblock %}

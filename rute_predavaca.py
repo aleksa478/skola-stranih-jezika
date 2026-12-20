@@ -1,5 +1,5 @@
 from flask import render_template, request, redirect, url_for, flash
-from models import db, Predavac
+from models import db, Predavac, Kurs, TerminKursa
 
 
 def procitaj_formu_predavaca():
@@ -7,7 +7,8 @@ def procitaj_formu_predavaca():
         "ime": request.form.get("ime", "").strip(),
         "prezime": request.form.get("prezime", "").strip(),
         "email": request.form.get("email", "").strip().lower(),
-        "telefon": request.form.get("telefon", "").strip()
+        "telefon": request.form.get("telefon", "").strip(),
+        "id_kurseva": request.form.getlist("id_kurseva")
     }
 
 
@@ -61,6 +62,57 @@ def proveri_formu_predavaca(forma, id_predavaca=None):
     return podaci, greske
 
 
+def ucitaj_kurseve():
+
+    return db.session.scalars(
+        db.select(Kurs).order_by(Kurs.jezik, Kurs.nivo)
+    ).all()
+
+
+def proveri_kurseve(forma, svi_kursevi, id_predavaca=None):
+
+    greske = []
+
+    dostupni = {
+        str(k.id_kursa): k for k in svi_kursevi
+    }
+
+    izabrani = [
+        k for k in svi_kursevi
+        if str(k.id_kursa) in forma["id_kurseva"]
+    ]
+
+    if any(
+        id_kursa not in dostupni
+        for id_kursa in forma["id_kurseva"]
+    ):
+        greske.append("Izabran je nepostojeci kurs.")
+
+    if not izabrani:
+        greske.append("Izaberite najmanje jedan kurs.")
+
+    if id_predavaca is not None:
+
+        postojeci_termini = db.session.scalars(
+            db.select(TerminKursa.id_kursa)
+            .where(TerminKursa.id_predavaca == id_predavaca)
+            .distinct()
+        ).all()
+
+        izabrani_id = {k.id_kursa for k in izabrani}
+
+        if any(
+            id_kursa not in izabrani_id
+            for id_kursa in postojeci_termini
+        ):
+            greske.append(
+                "Ne mozete ukloniti kurs za koji predavac "
+                "ima evidentiran termin."
+            )
+
+    return izabrani, greske
+
+
 def registruj_rute_predavaca(app, sacuvaj_promene):
 
     @app.route("/predavaci")
@@ -93,11 +145,14 @@ def registruj_rute_predavaca(app, sacuvaj_promene):
     @app.route("/predavaci/novi", methods=["GET", "POST"])
     def novi_predavac():
 
+        svi_kursevi = ucitaj_kurseve()
+
         forma = {
             "ime": "",
             "prezime": "",
             "email": "",
-            "telefon": ""
+            "telefon": "",
+            "id_kurseva": []
         }
 
         greske = []
@@ -105,11 +160,20 @@ def registruj_rute_predavaca(app, sacuvaj_promene):
         if request.method == "POST":
 
             forma = procitaj_formu_predavaca()
+
             podaci, greske = proveri_formu_predavaca(forma)
+
+            izabrani_kursevi, greske_kurseva = proveri_kurseve(
+                forma, svi_kursevi
+            )
+
+            greske.extend(greske_kurseva)
 
             if not greske:
 
                 predavac = Predavac(**podaci)
+                predavac.kursevi = izabrani_kursevi
+
                 db.session.add(predavac)
 
                 if sacuvaj_promene():
@@ -122,6 +186,7 @@ def registruj_rute_predavaca(app, sacuvaj_promene):
                     "forma_predavaca.html",
                     naslov="Dodavanje predavaca",
                     forma=forma,
+                    kursevi=svi_kursevi,
                     greske=greske
                 ), 500
 
@@ -129,6 +194,7 @@ def registruj_rute_predavaca(app, sacuvaj_promene):
             "forma_predavaca.html",
             naslov="Dodavanje predavaca",
             forma=forma,
+            kursevi=svi_kursevi,
             greske=greske
         ), (400 if greske else 200)
 
@@ -141,11 +207,23 @@ def registruj_rute_predavaca(app, sacuvaj_promene):
 
         predavac = db.get_or_404(Predavac, id_predavaca)
 
+        svi_kursevi = ucitaj_kurseve()
+
+        postojeci_termini = db.session.scalars(
+            db.select(TerminKursa.id_kursa)
+            .where(TerminKursa.id_predavaca == id_predavaca)
+            .distinct()
+        ).all()
+
+        povezani_id = {k.id_kursa for k in predavac.kursevi}
+        povezani_id.update(postojeci_termini)
+
         forma = {
             "ime": predavac.ime,
             "prezime": predavac.prezime,
             "email": predavac.email,
-            "telefon": predavac.telefon or ""
+            "telefon": predavac.telefon or "",
+            "id_kurseva": [str(id_kursa) for id_kursa in povezani_id]
         }
 
         greske = []
@@ -158,12 +236,20 @@ def registruj_rute_predavaca(app, sacuvaj_promene):
                 forma, id_predavaca
             )
 
+            izabrani_kursevi, greske_kurseva = proveri_kurseve(
+                forma, svi_kursevi, id_predavaca
+            )
+
+            greske.extend(greske_kurseva)
+
             if not greske:
 
                 predavac.ime = podaci["ime"]
                 predavac.prezime = podaci["prezime"]
                 predavac.email = podaci["email"]
                 predavac.telefon = podaci["telefon"]
+
+                predavac.kursevi = izabrani_kursevi
 
                 if sacuvaj_promene():
                     flash("Podaci predavaca su uspesno izmenjeni.")
@@ -175,6 +261,7 @@ def registruj_rute_predavaca(app, sacuvaj_promene):
                     "forma_predavaca.html",
                     naslov="Izmena predavaca",
                     forma=forma,
+                    kursevi=svi_kursevi,
                     greske=greske
                 ), 500
 
@@ -182,5 +269,6 @@ def registruj_rute_predavaca(app, sacuvaj_promene):
             "forma_predavaca.html",
             naslov="Izmena predavaca",
             forma=forma,
+            kursevi=svi_kursevi,
             greske=greske
         ), (400 if greske else 200)

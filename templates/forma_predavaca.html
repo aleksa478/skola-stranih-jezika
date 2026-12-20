@@ -20,39 +20,82 @@
            name="csrf_token"
            value="{{ csrf_token() }}">
 
-    <label>Ime</label>
+    <label for="ime">Ime</label>
     <input type="text"
+           id="ime"
            name="ime"
            maxlength="50"
            value="{{ forma.ime }}"
            required>
 
-    <label>Prezime</label>
+    <label for="prezime">Prezime</label>
     <input type="text"
+           id="prezime"
            name="prezime"
            maxlength="50"
            value="{{ forma.prezime }}"
            required>
 
-    <label>E-mail</label>
+    <label for="email">E-mail</label>
     <input type="email"
+           id="email"
            name="email"
            maxlength="120"
            value="{{ forma.email }}"
            required>
 
-    <label>Telefon</label>
+    <label for="telefon">Telefon</label>
     <input type="tel"
+           id="telefon"
            name="telefon"
            maxlength="30"
            value="{{ forma.telefon }}">
 
-    <div>
+    <fieldset style="border: 1px solid #cbd5e1;
+                     border-radius: 8px;
+                     padding: 18px;
+                     margin: 0 0 24px;">
+
+        <legend>
+            <strong>Kursevi koje predavač predaje</strong>
+        </legend>
+
+        {% for k in kursevi %}
+
+            <label style="display: flex;
+                          align-items: center;
+                          gap: 10px;
+                          font-weight: normal;">
+
+                <input type="checkbox"
+                       name="id_kurseva"
+                       value="{{ k.id_kursa }}"
+                       style="width: auto; margin: 0;"
+                       {% if (k.id_kursa|string) in forma.id_kurseva %}
+                           checked
+                       {% endif %}>
+
+                {{ k.jezik }} – {{ k.nivo }}
+
+            </label>
+
+        {% else %}
+
+            <p>Nema dostupnih kurseva. Prvo dodajte kurs.</p>
+
+        {% endfor %}
+
+    </fieldset>
+
+    <div class="akcije">
+
         <button type="submit">Sačuvaj</button>
 
-        <a class="dugme" href="{{ url_for('predavaci') }}">
+        <a class="dugme dugme-sekundarno"
+           href="{{ url_for('predavaci') }}">
             Odustani
         </a>
+
     </div>
 
 </form>
