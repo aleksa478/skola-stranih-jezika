@@ -3,6 +3,7 @@ from rute_termina import registruj_rute_termina
 from rute_kurseva import registruj_rute_kurseva
 from rute_predavaca import registruj_rute_predavaca
 from rute_upisa import registruj_rute_upisa
+from rute_uplata import registruj_rute_uplata
 
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_wtf.csrf import CSRFProtect
@@ -333,6 +334,8 @@ registruj_rute_kurseva(app, sacuvaj_promene)
 registruj_rute_termina(app, sacuvaj_promene)
 
 registruj_rute_upisa(app, sacuvaj_promene)
+
+registruj_rute_uplata(app)
 
 registruj_rute_administratora(app, sacuvaj_promene)
 

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Uplate{% endblock %}
+
+{% block content %}
+
+<div class="zaglavlje-stranice">
+
+    <h2>Evidencija uplata</h2>
+
+</div>
+
+<form class="pretraga"
+      method="get"
+      action="{{ url_for('uplate') }}">
+
+    <input type="search"
+           name="pretraga"
+           aria-label="Pretraga uplata"
+           placeholder="Pretraži po polazniku, jeziku ili nivou"
+           value="{{ pretraga }}">
+
+    <button type="submit">Pretraži</button>
+
+    <a class="dugme dugme-sekundarno"
+       href="{{ url_for('uplate') }}">
+        Prikaži sve
+    </a>
+
+</form>
+
+<div class="statistika" style="margin-top: 20px;">
+
+    <div class="kartica">
+
+        <h3>Broj evidentiranih uplata</h3>
+
+        <p>{{ uplate | length }}</p>
+
+    </div>
+
+    <div class="kartica">
+
+        <h3>Ukupan iznos prikazanih uplata</h3>
+
+        <p style="color: #166534;">
+            {{ "%.2f" | format(ukupan_iznos) }} RSD
+        </p>
+
+    </div>
+
+</div>
+
+<div class="tabela-okvir" style="margin-top: 24px;">
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>ID uplate</th>
+                <th>Polaznik</th>
+                <th>Jezik</th>
+                <th>Nivo</th>
+                <th>Datum uplate</th>
+                <th>Iznos (RSD)</th>
+                <th>Status</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for u, p, k in uplate %}
+
+            <tr>
+
+                <td>{{ u.id_uplate }}</td>
+
+                <td class="ime-polaznika">
+                    {{ p.ime }} {{ p.prezime }}
+                </td>
+
+                <td>{{ k.jezik }}</td>
+
+                <td>{{ k.nivo }}</td>
+
+                <td>{{ u.datum_uplate.strftime('%d.%m.%Y.') }}</td>
+
+                <td>{{ "%.2f" | format(u.iznos) }}</td>
+
+                <td>
+                    <span style="color: #166534;
+                                 font-weight: bold;">
+                        ✓ {{ u.status_uplate }}
+                    </span>
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="7" class="prazna-tabela">
+                    Nema pronađenih uplata.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

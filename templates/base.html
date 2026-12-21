@@ -53,6 +53,11 @@
                     Prijave i upisi
                 </a>
 
+                <a href="{{ url_for('uplate') }}"
+                   class="{% if request.path.startswith('/uplate') %}aktivan{% endif %}">
+                    Uplate
+                </a>
+
             </nav>
 
             <form class="forma-odjave"
